@@ -37,7 +37,7 @@ def main(tau, train_path, eval_path):
     # Plot data
     plt.xlabel('x')
     plt.ylabel('y')
-    plt.show()
+    # plt.show()
     # *** END CODE HERE ***
 
 
