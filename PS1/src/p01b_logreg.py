@@ -1,6 +1,7 @@
 import numpy as np
 import util
 
+
 from linear_model import LinearModel
 
 
@@ -35,6 +36,38 @@ class LogisticRegression(LinearModel):
             y: Training example labels. Shape (m,).
         """
         # *** START CODE HERE ***
+        def h(x, theta):
+            return  1 / (1 + np.exp(-np.dot(x,theta)))
+
+        def gradient(x,y,theta):
+            m, _ = x.shape
+            return 1 / m * np.dot(x.T,h(x, theta) - y)
+
+        def hessian(x,theta):
+            m, _ = x.shape
+
+            h_theta_x = np.reshape(h(x,theta),(-1,1))
+
+            return 1/m  * np.dot(x.T, np.dot(h_theta_x,1-h_theta_x)* x)
+
+        def newton_formula(x,y,theta):
+
+            return theta - np.dot(np.linalg.inv(hessian(x,theta)), gradient(x,y,theta))
+
+        _, n = x.shape
+        if self.theta is None:
+            self.theta = np.zeros(n)
+
+        old_theta = self.theta
+        new_theta = newton_formula(x, y, self.theta)
+        while (np.linalg.norm(new_theta - old_theta, 1)) >= self.eps:
+            old_theta = new_theta
+            new_theta = newton_formula(x, y, old_theta)
+
+        self.theta = new_theta
+
+
+
         # *** END CODE HERE ***
 
     def predict(self, x):
@@ -47,4 +80,5 @@ class LogisticRegression(LinearModel):
             Outputs of shape (m,).
         """
         # *** START CODE HERE ***
+        return np.dot(x,self.theta) >= 0
         # *** END CODE HERE ***
