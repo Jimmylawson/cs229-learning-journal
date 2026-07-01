@@ -41,6 +41,42 @@ class PoissonRegression(LinearModel):
             y: Training example labels. Shape (m,).
         """
         # *** START CODE HERE ***
+        clf = PoissonRegression()
+        clf.fit(x_train, y_train)
+        x_eval, y_val = util.load_dataset(eval_path, add_intercept=True)
+        clf.predict(x_eval)
+        
+        # i will need the gradient, i will need P(Y =y)
+        def h(theta):
+            return np.exp(x @ theta)
+
+        # def P(theta):
+        #     numerator = np.exp(-h(theta)) * (h * np.exp(y))
+        #     denominator = np.factorial(y)
+        #     return numerator / denominator
+
+
+        def gradient(theta):
+            m, _= x.shape
+            return (1 / m) * x.T @ (y - h(theta))
+
+        def gradient_ascent(theta, alpha):
+            _, n = x.shape
+            if self.theta is None:
+                self.theta = np.zeros(n)
+
+            for i in range(self.max_iter):
+                self.theta = theta + self.step_size * gradient(theta)
+            self.theta = theta
+
+
+
+
+
+
+
+
+
         # *** END CODE HERE ***
 
     def predict(self, x):
@@ -53,4 +89,5 @@ class PoissonRegression(LinearModel):
             Floating-point prediction for each input, shape (m,).
         """
         # *** START CODE HERE ***
-        # *** END CODE HERE ***
+        return np.exp(x @ self.theta)
+        # *** END CODE HERE **x

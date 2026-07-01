@@ -15,7 +15,19 @@ def main(train_path, eval_path, pred_path):
     """
     x_train, y_train = util.load_dataset(train_path, add_intercept=True)
 
+
     # *** START CODE HERE ***
+    clf = LogisticRegression()
+    clf.fit(x_train, y_train)
+    x_eval, y_eval = util.load_dataset(eval_path, add_intercept=True)
+    y_pred = clf.predict(x_eval)
+    np.savetxt(pred_path, y_pred)
+    # util.plot(x_eval, y_eval, clf.theta, save_path='output/p01b.png')
+    if 'ds1' in train_path:
+        util.plot(x_train, y_train, clf.theta, save_path='output/p01b_train.png')
+    if 'ds2' in train_path:
+        util.plot(x_train, y_train, clf.theta, save_path='output/p01b_ds2_train.png')
+
     # *** END CODE HERE ***
 
 
@@ -48,7 +60,7 @@ class LogisticRegression(LinearModel):
 
             h_theta_x = np.reshape(h(x,theta),(-1,1))
 
-            return 1/m  * np.dot(x.T, np.dot(h_theta_x,1-h_theta_x)* x)
+            return 1/m  * np.dot(x.T, h_theta_x * (1 - h_theta_x) * x)
 
         def newton_formula(x,y,theta):
 
