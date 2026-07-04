@@ -30,14 +30,14 @@ def main(tau, train_path, eval_path):
     # Plot validation predictions on top of training set
     plt.figure()
     plt.scatter(x_train[:, -1], y_train, c='b', label='training data')
-    plt.scatter(x_eval[:, -1], y_pred, c='r', label='validation data')
+    plt.scatter(x_eval[:, -1], y_pred, c='r', label='validation prediction')
     plt.legend()
 
     # No need to save predictions
     # Plot data
     plt.xlabel('x')
     plt.ylabel('y')
-    # plt.show()
+    plt.show()
     # *** END CODE HERE ***
 
 

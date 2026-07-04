@@ -21,6 +21,11 @@ def main(lr, train_path, eval_path, pred_path):
     # *** START CODE HERE ***
     # Fit a Poisson Regression model
     # Run on the validation set, and use np.savetxt to save outputs to pred_path
+    clf = PoissonRegression(step_size=lr)
+    clf.fit(x_train, y_train)
+    x_eval, y_val = util.load_dataset(eval_path, add_intercept=True)
+    y_pred = clf.predict(x_eval)
+    np.savetxt(pred_path, y_pred)
     # *** END CODE HERE ***
 
 
@@ -41,42 +46,26 @@ class PoissonRegression(LinearModel):
             y: Training example labels. Shape (m,).
         """
         # *** START CODE HERE ***
-        clf = PoissonRegression()
-        clf.fit(x_train, y_train)
-        x_eval, y_val = util.load_dataset(eval_path, add_intercept=True)
-        clf.predict(x_eval)
-        
-        # i will need the gradient, i will need P(Y =y)
+        m, n = x.shape
+
+        if self.theta is None:
+            self.theta = np.zeros(n)
+
         def h(theta):
             return np.exp(x @ theta)
 
-        # def P(theta):
-        #     numerator = np.exp(-h(theta)) * (h * np.exp(y))
-        #     denominator = np.factorial(y)
-        #     return numerator / denominator
-
-
         def gradient(theta):
-            m, _= x.shape
             return (1 / m) * x.T @ (y - h(theta))
 
-        def gradient_ascent(theta, alpha):
-            _, n = x.shape
-            if self.theta is None:
-                self.theta = np.zeros(n)
+        theta = self.theta
+        for i in range(self.max_iter):
+            old_theta = theta
+            theta = theta + self.step_size * gradient(theta)
 
-            for i in range(self.max_iter):
-                self.theta = theta + self.step_size * gradient(theta)
-            self.theta = theta
+            if np.linalg.norm(theta - old_theta, 1) < self.eps:
+                break
 
-
-
-
-
-
-
-
-
+        self.theta = theta
         # *** END CODE HERE ***
 
     def predict(self, x):
