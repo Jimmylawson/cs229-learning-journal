@@ -4,8 +4,8 @@ import numpy as np
 
 import util
 import svm
-
-
+import re
+from collections import defaultdict
 def get_words(message):
     """Get the normalized list of words from a message string.
 
@@ -21,6 +21,9 @@ def get_words(message):
     """
 
     # *** START CODE HERE ***
+
+    return  message.lower().split()
+
     # *** END CODE HERE ***
 
 
@@ -41,6 +44,20 @@ def create_dictionary(messages):
     """
 
     # *** START CODE HERE ***
+    word_counts = defaultdict(int)
+
+    for message in messages:
+        word = set(get_words(message))
+        for w in word:
+            word_counts[w] += 1
+
+    #filter words
+    filtered_words = {
+        word: idx
+        for idx,word in enumerate(word for word, count in word_counts.items()  if word_counts[word] >= 5)}
+
+    return filtered_words
+
     # *** END CODE HERE ***
 
 
@@ -62,6 +79,17 @@ def transform_text(messages, word_dictionary):
         A numpy array marking the words present in each message.
     """
     # *** START CODE HERE ***
+
+    words = [get_words(message) for message in messages]
+    words_matrix = np.zeros((len(messages), len(word_dictionary)))
+
+    for i, message in enumerate(words):
+        for word in message:
+            if word in word_dictionary:
+                words_matrix[i, word_dictionary[word]] += 1
+
+
+    return words_matrix
     # *** END CODE HERE ***
 
 
@@ -82,6 +110,27 @@ def fit_naive_bayes_model(matrix, labels):
     """
 
     # *** START CODE HERE ***
+    # for this  I  will use the bernoulli version of the Naive Bayes model
+    m, n = matrix.shape
+    phi_y = np.mean(labels)
+    spam_matrix = matrix[labels == 1]
+    ham_matrix = matrix[labels == 0]
+
+    spam_word_counts = spam_matrix.sum(axis = 0)
+    ham_word_counts = ham_matrix.sum(axis = 0)
+
+    phi_j_y1 = (spam_word_counts + 1) / (spam_matrix.sum() + n)
+    phi_j_y0 = (ham_word_counts + 1) / (ham_matrix.sum() + n)
+
+    model = {
+        "phi_y": phi_y,
+        "phi_j_y1": phi_j_y1,
+        "phi_j_y0": phi_j_y0
+    }
+
+    return model
+
+
     # *** END CODE HERE ***
 
 
@@ -95,10 +144,17 @@ def predict_from_naive_bayes_model(model, matrix):
         model: A trained model from fit_naive_bayes_model
         matrix: A numpy array containing word counts
 
-    Returns: A numpy array containg the predictions from the model
+    Returns: A numpy array containing the predictions from the model
     """
     # *** START CODE HERE ***
-    # *** END CODE HERE ***
+    phi_y, phi_j_y1, phi_j_y0 = model['phi_y'], model['phi_j_y1'], model['phi_j_y0']
+
+    spam_score = np.log(phi_y) + np.sum(matrix * np.log(phi_j_y1),axis=1)
+    ham_score = np.log(1 - phi_y) + np.sum(matrix * np.log(phi_j_y0),axis=1)
+
+    return np.where(spam_score > ham_score, 1, 0)
+
+    # *** END CODE HERE **
 
 
 def get_top_five_naive_bayes_words(model, dictionary):
@@ -114,6 +170,8 @@ def get_top_five_naive_bayes_words(model, dictionary):
     Returns: The top five most indicative words in sorted order with the most indicative first
     """
     # *** START CODE HERE ***
+    
+
     # *** END CODE HERE ***
 
 
